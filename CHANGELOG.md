@@ -2,7 +2,17 @@
 
 - README gained a "Context store note": the tab keeps the session password, tokens and the large in-flight dumps in a context store NAMED `memory` by design (volatile data never on disk). Installs using Node-RED's default template store names (`memoryOnly`/`file`) lack that store name, so Node-RED logs its "Unknown context store 'memory' ... Using default store." fallback warning on every use. The fix is a one-line settings.js alias, documented in the README. No flow change: the named-store design is intentional (a function node cannot discover the configured store names at runtime).
 
-## v4.12.13 (current, 100 nodes)
+## v4.12.14 (current, 100 nodes)
+
+Four-repo consistency round with NR-Somfy (v0.7.12) / NR-Climate (v0.6.2) / HeishamonNR-ha-bridge (v1.5.0):
+
+- 60s `timeout` on all ten http nodes (flow + tab update paths), so a dead call surfaces via the catch node instead of stalling the phase machine. Config-only change: no function node touched.
+- Toast nodes renamed `Message` -> `Toast` and `Message (this client)` -> `Toast (this client)`, matching the naming of the other three updaters.
+- Buttons, fields and rollback semantics intentionally stay as they are: this tab updates Ed's third-party package and has settings backup/restore plus a pre-update flow snapshot (file, manual recovery) instead of a flows rollback button.
+- Tab node `version`, boot-inject payload and `version.json` bumped to 4.12.14. Harness: new T28 section (+5 fixture-independent checks: timeouts, toast naming, marker sync).
+- Verification note: this release was built in an offline sandbox, so the harness ran against a synthetic stand-in for Ed's 26.5.1 flows. Differential result: the 10 checks that hardcode the real 26.5.1 file (3562-node count, broker placeholder, embedded version markers) failed identically before and after the change - 0 regressions, 224 -> 229 passed, all 5 new checks green. With the real fixture (auto-downloaded once on a machine with internet) the expectation is 239/239.
+
+## v4.12.13 (100 nodes)
 
 - The v4.12.12 dashboard-family guard's DB2 type list contained a wrong entry (`ui-numeric-input`; the real DB2 type is `ui-number-input`, verified against `@flowfuse/node-red-dashboard` source) and missed several DB2 widget types. List corrected/completed - no behavior change for real files, but the guard now classifies every DB2 widget type correctly.
 - The DB1->DB2 converter tool is NOT part of this branch/release; it lives on branch `tools/db1-db2-converter` (`tools/convert-db1-to-db2.py`, tested against the real 26.5.1: 3562 nodes, 16 pages, 61 groups, 628 funcs parse, 0 new dangling refs, 172 manual-review flags).

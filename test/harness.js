@@ -831,6 +831,18 @@ section('T27 v4.12.9: four Title-Case section captions (Flow / This tab / Backup
   ok(byid['wpu0049'].label === 'Confirm restore backup' && /\[Confirm restore backup\]/.test(byid['wpu0052'].func) && /\[Back up settings\]/.test(byid['wpu0003'].tooltip), 'the restore chain names its object ([Confirm restore backup]) and the [Update flow] tooltip names the [Back up settings] button');
 }
 
+// ---------------- T28: v4.12.14 four-repo consistency (fixture-independent) ----------------
+section('T28 v4.12.14: 60s http timeouts, Toast naming, marker sync');
+{
+  const https = tab.filter(n => n.type === 'http request');
+  ok(https.length === 10 && https.every(n => Number(n.timeout) === 60), 'all ten http nodes carry a 60s timeout (v4.12.14)', https.map(n => n.id + ':' + n.timeout).join(','));
+  const t35 = tab.find(n => n.id === 'wpu0035');
+  const t76 = tab.find(n => n.id === 'wpu0076');
+  ok(t35 && t35.name === 'Toast' && t76 && t76.name === 'Toast (this client)', 'toast nodes named Toast / Toast (this client), like the other three updaters (v4.12.14)', [t35 && t35.name, t76 && t76.name]);
+  ok(t76.displayTime === '' && t35.displayTime !== '', 'private toast keeps displayTime empty (msg.timeout wins) and the shared toast stays at its default', [t35 && t35.displayTime, t76 && t76.displayTime]);
+  ok(String(tab.find(n => n.id === 'wpu00c2').payload) === 'Running tab version 4.12.14.', 'boot inject payload carries the tab version marker (v4.12.14)');
+  ok(tab.find(n => n.id === 'wpu-tab-0001').version === '4.12.14', 'tab node version property at 4.12.14 (the marker an editor Deploy strips; wpu0093 falls back to the boot inject)');
+}
 console.log('TOTAL: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 }

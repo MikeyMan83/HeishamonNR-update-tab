@@ -6,7 +6,7 @@
     "disabled": false,
     "info": "[WP Update] flow tab for HeishaMoNR (PR material).\nAutomatic version check, settings backup AND restore (full global context to/from file, download endpoint),\nplus one-click atomic update via the Node-RED Admin API (id-merge with rebuild safety nets).\n\nWorks with version.json in the repo root; if absent, automatically falls back to a repo scan of the plain GitHub page.\nAdmin login: user/password via the dashboard fields (password session-only in memory, never on disk) or via the environment variables WPU_ADMIN_USER / WPU_ADMIN_PASS. The Admin API URL is derived server-side (loopback 127.0.0.1:1880, or WPU_ADMIN_BASE for a non-standard port or httpAdminRoot) and is therefore not a dashboard field.\nAfter an update the tab reports how many nodes are new/updated/removed/unchanged (counts in the toast; full name list in the Node-RED log).\n[Download flows] button: fetches the full current flow via the Admin API and serves it via a token-gated endpoint (/wpupdate/flows, 24h, private link).\n[Update tab] button: self-update of this tab from this repo's pinned version.json/update-tab.json (wpu-only merge, atomic POST /flows with snapshot + rev; rollback = older update-tab.json from git history).\nSee the included README for installation, behavior and edge cases.",
     "env": [],
-    "version": "4.12.13"
+    "version": "4.12.14"
   },
   {
     "id": "wpu-ui-tab",
@@ -251,7 +251,7 @@
     "id": "wpu0035",
     "type": "ui_toast",
     "z": "wpu-tab-0001",
-    "name": "Message",
+    "name": "Toast",
     "x": 4540,
     "y": 240,
     "position": "top right",
@@ -308,7 +308,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0014",
@@ -354,7 +355,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0015",
@@ -409,7 +411,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0019",
@@ -461,7 +464,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0021",
@@ -507,7 +511,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0030",
@@ -556,7 +561,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0031",
@@ -766,7 +772,8 @@
       [
         "wpu001a"
       ]
-    ]
+    ],
+    "timeout": 60
   },
   {
     "id": "wpu001a",
@@ -1326,7 +1333,7 @@
     "id": "wpu0076",
     "type": "ui_toast",
     "z": "wpu-tab-0001",
-    "name": "Message (this client)",
+    "name": "Toast (this client)",
     "x": 4540,
     "y": 80,
     "position": "top right",
@@ -1499,7 +1506,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0093",
@@ -1548,7 +1556,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0095",
@@ -1594,7 +1603,8 @@
     "insecureHTTPParser": false,
     "authType": "",
     "senderr": false,
-    "headers": []
+    "headers": [],
+    "timeout": 60
   },
   {
     "id": "wpu0096",
@@ -1840,7 +1850,7 @@
     "once": true,
     "onceDelay": 15,
     "topic": "",
-    "payload": "Running tab version 4.12.13.",
+    "payload": "Running tab version 4.12.14.",
     "payloadType": "str",
     "x": 60,
     "y": 800,
