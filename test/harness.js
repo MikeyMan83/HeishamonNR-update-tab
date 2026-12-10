@@ -840,8 +840,66 @@ section('T28 v4.12.14: 60s http timeouts, Toast naming, marker sync');
   const t76 = tab.find(n => n.id === 'wpu0076');
   ok(t35 && t35.name === 'Toast' && t76 && t76.name === 'Toast (this client)', 'toast nodes named Toast / Toast (this client), like the other three updaters (v4.12.14)', [t35 && t35.name, t76 && t76.name]);
   ok(t76.displayTime === '' && t35.displayTime !== '', 'private toast keeps displayTime empty (msg.timeout wins) and the shared toast stays at its default', [t35 && t35.displayTime, t76 && t76.displayTime]);
-  ok(String(tab.find(n => n.id === 'wpu00c2').payload) === 'Running tab version 4.12.14.', 'boot inject payload carries the tab version marker (v4.12.14)');
-  ok(tab.find(n => n.id === 'wpu-tab-0001').version === '4.12.14', 'tab node version property at 4.12.14 (the marker an editor Deploy strips; wpu0093 falls back to the boot inject)');
+  const vjson28 = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  ok(String(tab.find(n => n.id === 'wpu00c2').payload) === 'Running tab version ' + vjson28.version + '.', 'boot inject payload carries the tab version marker (synced with version.json)');
+  ok(tab.find(n => n.id === 'wpu-tab-0001').version === vjson28.version, 'tab node version property matches version.json (the marker an editor Deploy strips; wpu0093 falls back to the boot inject)');
+}
+
+// ---------------- T29: v4.12.15 local enabled/disabled state of package tabs survives the merge ----------------
+section('T29 v4.12.15: a locally disabled package tab (GUI_02) is no longer re-enabled by an update');
+{
+  // synthetic package: two enabled tabs; the user has GUI_02 disabled locally
+  const pkg = [
+    { id: 'p.tab.1', type: 'tab', label: 'WP Dash', disabled: false, info: '' },
+    { id: 'p.tab.2', type: 'tab', label: 'GUI_02', disabled: false, info: '' },
+    { id: 'p.n1', type: 'inject', z: 'p.tab.1', name: 'n1', wires: [[]], x: 100, y: 100 },
+    { id: 'p.n2', type: 'inject', z: 'p.tab.2', name: 'n2', wires: [[]], x: 100, y: 100 }
+  ];
+  const local = [
+    { id: 'p.tab.1', type: 'tab', label: 'WP Dash', disabled: false, info: '' },
+    { id: 'p.tab.2', type: 'tab', label: 'GUI_02', disabled: true, info: '' },
+    { id: 'p.n1', type: 'inject', z: 'p.tab.1', name: 'n1', wires: [[]], x: 100, y: 100 },
+    { id: 'p.n2', type: 'inject', z: 'p.tab.2', name: 'n2 local edit', wires: [[]], x: 100, y: 100 }
+  ];
+  const c = makeCtx();
+  c.stores.default.WPU = { rev: 'r', apiV2: true };
+  c.stores.memory.WPU_localFlows = local;
+  c.stores.memory.WPU_newFlows = pkg;
+  const out = c.run('wpu0030', { statusCode: 200, payload: paletteOf(pkg) });
+  ok(out[1] === null, 'id-stable merge with disabled tab succeeds', out[1] && out[1].payload);
+  const flows = out[0].payload.flows;
+  const g2 = flows.find(n => n.id === 'p.tab.2');
+  ok(g2 && g2.disabled === true, 'locally disabled GUI_02 STAYS disabled (the package version would re-enable it on every update)', g2 && g2.disabled);
+  const g1 = flows.find(n => n.id === 'p.tab.1');
+  ok(g1 && g1.disabled === false, 'a tab the user left enabled stays enabled', g1 && g1.disabled);
+  ok(flows.find(n => n.id === 'p.n2').name === 'n2', 'package node content still replaces local edits (only the disabled flag is carried over)', flows.find(n => n.id === 'p.n2').name);
+
+  // brand-new package tab (no local counterpart): the package state applies, no phantom disabled
+  const pkg2 = JSON.parse(JSON.stringify(pkg));
+  pkg2.push({ id: 'p.tab.3', type: 'tab', label: 'GUI_03', disabled: true, info: '' });
+  pkg2.push({ id: 'p.n3', type: 'inject', z: 'p.tab.3', name: 'n3', wires: [[]], x: 100, y: 100 });
+  const c2 = makeCtx();
+  c2.stores.default.WPU = { rev: 'r', apiV2: true };
+  c2.stores.memory.WPU_localFlows = local;
+  c2.stores.memory.WPU_newFlows = pkg2;
+  const out2 = c2.run('wpu0030', { statusCode: 200, payload: paletteOf(pkg2) });
+  ok(out2[1] === null, 'merge with a new package tab succeeds', out2[1] && out2[1].payload);
+  const g3 = out2[0].payload.flows.find(n => n.id === 'p.tab.3');
+  ok(g3 && g3.disabled === true, 'a brand-new package tab keeps its own package state (disabled applies, e.g. Ed shipping a tab off)', g3 && g3.disabled);
+
+  // one-directional rule: a locally ENABLED tab does not override a package-disabled tab
+  const pkg3 = JSON.parse(JSON.stringify(pkg));
+  pkg3.find(n => n.id === 'p.tab.2').disabled = true; // package wants GUI_02 off
+  const local2 = JSON.parse(JSON.stringify(local));
+  local2.find(n => n.id === 'p.tab.2').disabled = false; // user never disabled it locally
+  const c3 = makeCtx();
+  c3.stores.default.WPU = { rev: 'r', apiV2: true };
+  c3.stores.memory.WPU_localFlows = local2;
+  c3.stores.memory.WPU_newFlows = pkg3;
+  const out3 = c3.run('wpu0030', { statusCode: 200, payload: paletteOf(pkg3) });
+  ok(out3[1] === null, 'merge with a package-disabled tab succeeds', out3[1] && out3[1].payload);
+  const g2b = out3[0].payload.flows.find(n => n.id === 'p.tab.2');
+  ok(g2b && g2b.disabled === true, 'one-directional: only a local DISABLED is preserved; Ed can still ship a tab disabled (local enabled default does not override)', g2b && g2b.disabled);
 }
 console.log('TOTAL: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

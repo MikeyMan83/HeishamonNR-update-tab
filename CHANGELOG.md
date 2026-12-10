@@ -2,7 +2,17 @@
 
 - README gained a "Context store note": the tab keeps the session password, tokens and the large in-flight dumps in a context store NAMED `memory` by design (volatile data never on disk). Installs using Node-RED's default template store names (`memoryOnly`/`file`) lack that store name, so Node-RED logs its "Unknown context store 'memory' ... Using default store." fallback warning on every use. The fix is a one-line settings.js alias, documented in the README. No flow change: the named-store design is intentional (a function node cannot discover the configured store names at runtime).
 
-## v4.12.14 (current, 100 nodes)
+## v4.12.15 (current, 100 nodes)
+
+The merge no longer re-enables locally disabled package tabs:
+
+- **Root cause (live-reported)**: GUI_02 is a package tab that the user keeps disabled on the instance. The merge drops every local node inside the package scope and replaces it with the package definition; only the local mqtt-broker config and the local `global-config` env survived. The `disabled` flag lives on the tab node itself, so every [Update flow] silently re-enabled GUI_02.
+- **Fix (wpu0030)**: the merge captures the local disabled state of package `tab`/`subflow` nodes before the drop and carries it onto the delivered package tab definition. One general rule, no GUI_02 special case: a tab the local instance disabled stays disabled across updates (same philosophy as "local broker always wins"). One-directional by design: only a local *disabled* is preserved; a locally enabled tab never overrides a package tab that Ed ships disabled, and a brand-new package tab keeps its own package state.
+- Caveat: on a full id-REBUILD (all-new ids) there is no local counterpart to match, so the package state applies once; the label net still cleans up the old tabs. Id-stable releases (every release so far, 3.547/3.548 shared ids) are fully covered.
+- Tab node `version`, boot-inject payload and `version.json` bumped to 4.12.15. Harness: new T29 section (+8 fixture-independent checks: disabled stays disabled, enabled stays enabled, only the flag is carried over while package content still wins, new-tab package state, one-directional rule); the two T28 version-marker asserts now derive from version.json instead of pinning the release number.
+- Verification note: built offline against a synthetic stand-in fixture; differential result: the 2 checks that hardcode Ed's real 26.5.1 file (3562-node count) failed identically before and after - 237 -> 245 passed, 0 regressions, all new checks green. With the real fixture (auto-downloaded once on a machine with internet) the expectation is 247/247.
+
+## v4.12.14 (100 nodes)
 
 Four-repo consistency round with NR-Somfy (v0.7.12) / NR-Climate (v0.6.2) / HeishamonNR-ha-bridge (v1.5.0):
 
