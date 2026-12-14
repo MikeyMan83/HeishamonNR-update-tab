@@ -1,3 +1,9 @@
+## Docs: README slimmed (no version bump, 14 Dec 2026)
+
+- The intro bullet no longer inlines the whole v4.7-v4.12.15 per-version check-count history (it lives in this CHANGELOG); it now states the verification approach and points here.
+- The "Test report" section keeps the S0-S16 scenario table (marked as the v4.7-era report) and replaces the accumulated v4.8-v4.12.5 prose with a current description of what the harness covers plus the run command.
+- The "Feature request / draft PR" section is compressed to a short history note (the full FR text is in the HeishaMoNR tracker). Nothing about the tab itself changed; `update-tab.json` and `version.json` are untouched.
+
 ## Docs: context store note (no version bump)
 
 - README gained a "Context store note": the tab keeps the session password, tokens and the large in-flight dumps in a context store NAMED `memory` by design (volatile data never on disk). Installs using Node-RED's default template store names (`memoryOnly`/`file`) lack that store name, so Node-RED logs its "Unknown context store 'memory' ... Using default store." fallback warning on every use. The fix is a one-line settings.js alias, documented in the README. No flow change: the named-store design is intentional (a function node cannot discover the configured store names at runtime).
